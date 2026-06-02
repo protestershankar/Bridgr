@@ -14,9 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.models.base import Base
 from app.models.user import User
 from app.models.client_profile import ClientProfile
-from app.models.worker_profile import WorkerProfile
-from app.models.skill import Skill
-from app.models.worker_skill import WorkerSkill
+from app.models.worker import WorkerProfile, WorkerDocument, WorkerSkill, Skill
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

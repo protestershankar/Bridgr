@@ -35,7 +35,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
       case 'client':
         return [
           { to: '/c/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-          { to: '/c/submit-job', label: 'Post a Job', icon: PlusSquare },
+          { to: '/c/jobs', label: 'My Jobs', icon: Briefcase },
+          { to: '/c/jobs/new', label: 'Post a Job', icon: PlusSquare },
           { to: '/c/payments', label: 'Payments', icon: Wallet },
           { to: '/c/profile', label: 'Company Profile', icon: Settings },
         ];

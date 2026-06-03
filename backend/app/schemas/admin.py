@@ -54,7 +54,10 @@ class WorkerDetailResponse(BaseModel):
     bio: Optional[str] = None
     experience: Optional[str] = None
     verification_status: VerificationStatus
-    verification_reason: Optional[str] = None
+    verification_notes: Optional[str] = None
+    verified_by: Optional[UUID] = None
+    verified_at: Optional[datetime] = None
+    rejection_reason: Optional[str] = None
     created_at: datetime
     updated_at: datetime
     skills: List[SkillResponse]
@@ -65,10 +68,20 @@ class WorkerDetailResponse(BaseModel):
 
 class UpdateVerificationRequest(BaseModel):
     status: str
-    reason: Optional[str] = None
+    rejection_reason: Optional[str] = None
+    verification_notes: Optional[str] = None
 
 class DashboardStatsResponse(BaseModel):
     total_workers: int
     pending_verification_count: int
     active_projects: int
     total_revenue_mtd: float
+
+class WorkerApproveRequest(BaseModel):
+    notes: Optional[str] = "Verified successfully"
+
+class WorkerRejectRequest(BaseModel):
+    reason: str
+
+class WorkerFlagRequest(BaseModel):
+    reason: str

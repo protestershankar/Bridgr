@@ -19,7 +19,8 @@ from app.schemas.worker import (
     OnboardingStep5,
     PresignedUrlRequest,
     PresignedUrlResponse,
-    SkillResponse
+    SkillResponse,
+    WorkerVerificationUpdate
 )
 
 router = APIRouter(
@@ -119,3 +120,41 @@ async def download_local_file(s3_key: str):
     if not os.path.exists(local_path):
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(local_path)
+
+@router.get("/pending", response_model=List[WorkerProfileResponse])
+async def get_pending_workers(
+    current_user: User = Depends(require_role(["admin"])),
+    db: AsyncSession = Depends(get_db)
+):
+    res = await worker_service.list_workers(db, status="pending")
+    return res["items"]
+
+@router.get("/{id}", response_model=WorkerProfileResponse)
+async def get_worker_by_id(
+    id: uuid.UUID,
+    current_user: User = Depends(require_role(["admin"])),
+    db: AsyncSession = Depends(get_db)
+):
+    worker = await worker_service.get_worker_detail(db, id)
+    if not worker:
+        raise HTTPException(status_code=404, detail="Worker profile not found")
+    return worker
+
+@router.patch("/{id}/verification", response_model=WorkerProfileResponse)
+async def patch_worker_verification(
+    id: uuid.UUID,
+    req: WorkerVerificationUpdate,
+    current_user: User = Depends(require_role(["admin"])),
+    db: AsyncSession = Depends(get_db)
+):
+    worker = await worker_service.update_verification_status(
+        db=db,
+        worker_id=id,
+        status=req.verification_status.value,
+        admin_id=current_user.id,
+        rejection_reason=req.rejection_reason,
+        verification_notes=req.admin_notes
+    )
+    if not worker:
+        raise HTTPException(status_code=404, detail="Worker profile not found")
+    return worker

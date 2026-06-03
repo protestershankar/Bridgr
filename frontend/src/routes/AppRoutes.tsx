@@ -47,6 +47,8 @@ const ClientDashboard = lazy(() => import('../pages/client/Dashboard'));
 const ClientProfile = lazy(() => import('../pages/client/Profile'));
 const ClientSubmitJob = lazy(() => import('../pages/client/SubmitJob'));
 const ClientPayments = lazy(() => import('../pages/client/Payments'));
+const ClientJobs = lazy(() => import('../pages/client/Jobs'));
+const ClientJobDetail = lazy(() => import('../pages/client/JobDetail'));
 
 // Admin
 const AdminLogin = lazy(() => import('../pages/admin/Login'));
@@ -54,6 +56,13 @@ const AdminDashboard = lazy(() => import('../pages/admin/Dashboard'));
 const AdminUsers = lazy(() => import('../pages/admin/Users'));
 const Workers = lazy(() => import('../pages/admin/Workers'));
 const WorkerDetail = lazy(() => import('../pages/admin/WorkerDetail'));
+const WorkersVerification = lazy(() => import('../pages/admin/WorkersVerification'));
+const VerificationQueue = lazy(() => import('../pages/admin/VerificationQueue'));
+const WorkerReview = lazy(() => import('../pages/admin/WorkerReview'));
+const JobConversion = lazy(() => import('../pages/admin/JobConversion'));
+const AdminClientJobs = lazy(() => import('../pages/admin/AdminClientJobs'));
+const JobInbox = lazy(() => import('../pages/admin/JobInbox'));
+const CreateListing = lazy(() => import('../pages/admin/CreateListing'));
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -215,21 +224,41 @@ export const AppRoutes: React.FC = () => {
           }
         />
         <Route
-          path="/c/profile"
+          path="/c/jobs"
           element={
             <ProtectedRoute>
               <RoleRoute allowedRoles={['client']}>
-                <ClientProfile />
+                <ClientJobs />
               </RoleRoute>
             </ProtectedRoute>
           }
         />
         <Route
-          path="/c/submit-job"
+          path="/c/jobs/new"
           element={
             <ProtectedRoute>
               <RoleRoute allowedRoles={['client']}>
                 <ClientSubmitJob />
+              </RoleRoute>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/c/jobs/:id"
+          element={
+            <ProtectedRoute>
+              <RoleRoute allowedRoles={['client']}>
+                <ClientJobDetail />
+              </RoleRoute>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/c/profile"
+          element={
+            <ProtectedRoute>
+              <RoleRoute allowedRoles={['client']}>
+                <ClientProfile />
               </RoleRoute>
             </ProtectedRoute>
           }
@@ -268,13 +297,19 @@ export const AppRoutes: React.FC = () => {
         >
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="verify" element={<VerificationQueue />} />
           <Route path="workers" element={<Workers />} />
           <Route path="workers/:id" element={<WorkerDetail />} />
+          <Route path="workers/verification" element={<WorkersVerification />} />
+          <Route path="workers/:id/review" element={<WorkerReview />} />
           <Route path="users" element={<AdminUsers />} />
+          <Route path="client-jobs" element={<AdminClientJobs />} />
+          <Route path="client-jobs/:id/convert" element={<JobConversion />} />
+          <Route path="jobs/inbox" element={<JobInbox />} />
+          <Route path="jobs/new" element={<CreateListing />} />
           
           {/* Side panel placeholder view integrations */}
           <Route path="clients" element={<div className="p-8"><h2 className="text-xl font-bold mb-2">Clients Management</h2><p className="text-slate-400 text-xs">Client registration triggers and portals list.</p></div>} />
-          <Route path="jobs" element={<div className="p-8"><h2 className="text-xl font-bold mb-2">Jobs Audit</h2><p className="text-slate-400 text-xs">Admin review workspace for client posting escrows.</p></div>} />
           <Route path="payments" element={<div className="p-8"><h2 className="text-xl font-bold mb-2">Financial Settlements</h2><p className="text-slate-400 text-xs">India payouts bank clearance audits.</p></div>} />
           <Route path="settings" element={<div className="p-8"><h2 className="text-xl font-bold mb-2">Platform Settings</h2><p className="text-slate-400 text-xs">Manage system environment parameters.</p></div>} />
         </Route>

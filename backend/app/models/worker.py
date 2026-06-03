@@ -11,8 +11,8 @@ class WorkerVerificationStatus(str, enum.Enum):
     under_review = "under_review"
     approved = "approved"
     rejected = "rejected"
-    suspended = "suspended"
     flagged = "flagged"
+    suspended = "suspended"
 
 class WorkerTier(str, enum.Enum):
     newcomer = "newcomer"
@@ -38,7 +38,7 @@ class WorkerProfile(Base):
     
     verification_status = Column(
         Enum(WorkerVerificationStatus), 
-        default=WorkerVerificationStatus.under_review, 
+        default=WorkerVerificationStatus.pending, 
         nullable=False
     )
     trust_score = Column(Integer, default=50, nullable=False)
@@ -47,12 +47,19 @@ class WorkerProfile(Base):
     admin_notes = Column(Text, nullable=True)
     id_proof_type = Column(String, nullable=True)
     id_verified_at = Column(DateTime, nullable=True)
+
+    # Verification workflow fields
+    verification_notes = Column(Text, nullable=True)
+    verified_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    verified_at = Column(DateTime, nullable=True)
+    rejection_reason = Column(Text, nullable=True)
     
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     # Relationships
-    user = relationship("User", backref="worker_profile_new", lazy="joined")
+    user = relationship("User", backref="worker_profile_new", lazy="joined", foreign_keys=[user_id])
+    verifier = relationship("User", backref="verified_worker_profiles", foreign_keys=[verified_by])
     documents = relationship("WorkerDocument", back_populates="worker_profile", cascade="all, delete-orphan", lazy="selectin")
     skills = relationship("WorkerSkill", back_populates="worker_profile", cascade="all, delete-orphan", lazy="selectin")
 

@@ -1,48 +1,96 @@
 import { apiClient } from './client';
 
-export interface Job {
+export interface ClientJob {
   id: string;
+  client_id: string;
   title: string;
   description: string;
+  required_skills: string[];
+  skills?: string[];
   budget: number;
-  status: 'open' | 'in_progress' | 'completed' | 'cancelled';
-  clientId: string;
-  workerId?: string;
-  createdAt: string;
-  updatedAt: string;
+  currency: string;
+  deadline: string;
+  timeline?: string;
+  team_size?: string;
+  deliverables?: string;
+  payment_type?: string;
+  priority: 'low' | 'medium' | 'high';
+  status: 'submitted' | 'under_review' | 'worker_listing_created' | 'assigned' | 'in_progress' | 'completed';
+  created_at: string;
+  updated_at: string;
 }
 
-export const jobsApi = {
-  getAll: async (params?: Record<string, unknown>): Promise<Job[]> => {
-    const { data } = await apiClient.get<Job[]>('/jobs', { params });
-    return data;
-  },
+export interface ClientJobCreatePayload {
+  title: string;
+  description: string;
+  required_skills: string[];
+  skills?: string[];
+  budget: number;
+  currency?: string;
+  deadline: string;
+  timeline?: string;
+  team_size?: string;
+  deliverables?: string;
+  payment_type?: string;
+  priority?: 'low' | 'medium' | 'high';
+}
 
-  getById: async (id: string): Promise<Job> => {
-    const { data } = await apiClient.get<Job>(`/jobs/${id}`);
-    return data;
-  },
+export interface WorkerListingCreatePayload {
+  worker_title: string;
+  worker_description: string;
+  worker_budget: number;
+  margin_percentage: number;
+}
 
-  create: async (jobData: Omit<Job, 'id' | 'createdAt' | 'updatedAt' | 'clientId'>): Promise<Job> => {
-    const { data } = await apiClient.post<Job>('/jobs', jobData);
-    return data;
-  },
+export interface WorkerListingResponse {
+  id: string;
+  client_job_id: string;
+  worker_title: string;
+  worker_description: string;
+  client_budget: number;
+  worker_budget: number;
+  margin_amount: number;
+  margin_percentage: number;
+  visibility: 'public' | 'private';
+  status: 'draft' | 'active' | 'assigned' | 'completed' | 'cancelled';
+  created_by: string;
+  created_at: string;
+}
 
-  update: async (id: string, jobData: Partial<Job>): Promise<Job> => {
-    const { data } = await apiClient.put<Job>(`/jobs/${id}`, jobData);
-    return data;
-  },
+// Client Portal Endpoints
+export const submitClientJob = async (payload: ClientJobCreatePayload): Promise<ClientJob> => {
+  const { data } = await apiClient.post<ClientJob>('/client/jobs', payload);
+  return data;
+};
 
-  delete: async (id: string): Promise<void> => {
-    await apiClient.delete(`/jobs/${id}`);
-  },
+export const listClientJobs = async (): Promise<ClientJob[]> => {
+  const { data } = await apiClient.get<ClientJob[]>('/client/jobs');
+  return data;
+};
 
-  apply: async (id: string): Promise<void> => {
-    await apiClient.post(`/jobs/${id}/apply`);
-  },
+export const getClientJobDetail = async (id: string): Promise<ClientJob> => {
+  const { data } = await apiClient.get<ClientJob>(`/client/jobs/${id}`);
+  return data;
+};
 
-  assign: async (id: string, workerId: string): Promise<Job> => {
-    const { data } = await apiClient.post<Job>(`/jobs/${id}/assign`, { workerId });
-    return data;
-  },
+// Admin Portal Endpoints
+export const getAdminClientJobs = async (): Promise<ClientJob[]> => {
+  const { data } = await apiClient.get<ClientJob[]>('/admin/client-jobs');
+  return data;
+};
+
+export const getAdminClientJobById = async (id: string): Promise<ClientJob> => {
+  const { data } = await apiClient.get<ClientJob>(`/admin/client-jobs/${id}`);
+  return data;
+};
+
+export const createWorkerListing = async (
+  id: string,
+  payload: WorkerListingCreatePayload
+): Promise<WorkerListingResponse> => {
+  const { data } = await apiClient.post<WorkerListingResponse>(
+    `/admin/client-jobs/${id}/create-listing`,
+    payload
+  );
+  return data;
 };

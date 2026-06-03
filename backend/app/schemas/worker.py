@@ -1,3 +1,4 @@
+# pyrefly: ignore [missing-import]
 from pydantic import BaseModel, Field, EmailStr
 from typing import Optional, List, Dict, Any
 from uuid import UUID
@@ -88,6 +89,10 @@ class WorkerProfileResponse(BaseModel):
     trust_score: int
     tier: WorkerTier
     id_proof_type: Optional[str] = None
+    admin_notes: Optional[str] = None
+    verified_at: Optional[datetime] = None
+    verified_by: Optional[UUID] = None
+    rejection_reason: Optional[str] = None
     created_at: datetime
     updated_at: datetime
     skills: List[WorkerSkillItem]
@@ -95,6 +100,11 @@ class WorkerProfileResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class WorkerVerificationUpdate(BaseModel):
+    verification_status: WorkerVerificationStatus
+    admin_notes: Optional[str] = None
+    rejection_reason: Optional[str] = None
 
 class PresignedUrlRequest(BaseModel):
     doc_type: str # resume / id_proof / portfolio

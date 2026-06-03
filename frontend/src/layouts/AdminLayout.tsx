@@ -25,23 +25,15 @@ export const AdminLayout: React.FC = () => {
   const menuItems = [
     { label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
     { label: 'Workers', path: '/admin/workers', icon: Users },
-    { label: 'Verification Queue', path: '/admin/workers?status=pending', icon: ShieldAlert },
+    { label: 'Verification Queue', path: '/admin/workers/verification', icon: ShieldAlert },
     { label: 'Clients', path: '/admin/clients', icon: Briefcase },
-    { label: 'Jobs', path: '/admin/jobs', icon: FileText },
+    { label: 'Client Jobs', path: '/admin/client-jobs', icon: FileText },
     { label: 'Payments', path: '/admin/payments', icon: CreditCard },
     { label: 'Settings', path: '/admin/settings', icon: Settings },
   ];
 
   const isLinkActive = (path: string) => {
-    // Check if paths match exactly, including search query for Verification Queue
-    if (path.includes('?')) {
-      return location.pathname + location.search === path;
-    }
-    // Prevent matching /admin/workers when on Verification Queue
-    if (path === '/admin/workers' && location.search.includes('status=pending')) {
-      return false;
-    }
-    return location.pathname.startsWith(path);
+    return location.pathname === path || (path !== '/admin' && location.pathname.startsWith(path));
   };
 
   return (

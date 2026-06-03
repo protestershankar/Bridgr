@@ -14,6 +14,12 @@ interface StatsData {
 }
 
 export const Dashboard: React.FC = () => {
+  const [clientBudget, setClientBudget] = React.useState(1000);
+  const [marginPercentage, setMarginPercentage] = React.useState(20);
+  
+  const platformMargin = (clientBudget * marginPercentage) / 100;
+  const workerBudget = clientBudget - platformMargin;
+
   // Query dashboard statistics via TanStack Query
   const { data: stats, isLoading, isError } = useQuery<StatsData>({
     queryKey: ['adminDashboardStats'],
@@ -125,7 +131,14 @@ export const Dashboard: React.FC = () => {
 
       {/* Calculator & Workflow Builder */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <MarginCalculator />
+        <MarginCalculator 
+          clientBudget={clientBudget}
+          marginPercentage={marginPercentage}
+          onClientBudgetChange={setClientBudget}
+          onMarginPercentageChange={setMarginPercentage}
+          platformMargin={platformMargin}
+          workerBudget={workerBudget}
+        />
         <AutomationBuilder />
       </div>
     </div>

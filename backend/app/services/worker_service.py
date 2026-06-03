@@ -89,7 +89,7 @@ async def get_or_create_worker_profile(db: AsyncSession, user_id: uuid.UUID) -> 
     if not profile:
         profile = WorkerProfile(
             user_id=user_id,
-            verification_status=WorkerVerificationStatus.under_review,
+            verification_status=WorkerVerificationStatus.pending,
             trust_score=50,
             tier=WorkerTier.newcomer
         )
@@ -218,7 +218,9 @@ async def update_verification_status(
     db: AsyncSession,
     worker_id: uuid.UUID,
     status: str,
-    reason: Optional[str] = None
+    admin_id: Optional[uuid.UUID] = None,
+    rejection_reason: Optional[str] = None,
+    verification_notes: Optional[str] = None
 ) -> Optional[WorkerProfile]:
     result = await db.execute(
         select(WorkerProfile).filter(WorkerProfile.id == worker_id)
@@ -232,7 +234,53 @@ async def update_verification_status(
     except ValueError:
         raise ValueError(f"Invalid verification status value: {status}")
 
-    worker.admin_notes = reason
+    worker.rejection_reason = rejection_reason
+    worker.verification_notes = verification_notes
+    worker.verified_by = admin_id
+    worker.verified_at = datetime.utcnow()
+    
     await db.commit()
     await db.refresh(worker)
     return worker
+
+async def approve_worker(
+    db: AsyncSession,
+    worker_id: uuid.UUID,
+    admin_id: uuid.UUID,
+    notes: Optional[str] = None
+) -> Optional[WorkerProfile]:
+    return await update_verification_status(
+        db=db,
+        worker_id=worker_id,
+        status="approved",
+        admin_id=admin_id,
+        verification_notes=notes
+    )
+
+async def reject_worker(
+    db: AsyncSession,
+    worker_id: uuid.UUID,
+    admin_id: uuid.UUID,
+    reason: str
+) -> Optional[WorkerProfile]:
+    return await update_verification_status(
+        db=db,
+        worker_id=worker_id,
+        status="rejected",
+        admin_id=admin_id,
+        rejection_reason=reason
+    )
+
+async def flag_worker(
+    db: AsyncSession,
+    worker_id: uuid.UUID,
+    admin_id: uuid.UUID,
+    reason: str
+) -> Optional[WorkerProfile]:
+    return await update_verification_status(
+        db=db,
+        worker_id=worker_id,
+        status="flagged",
+        admin_id=admin_id,
+        verification_notes=reason
+    )

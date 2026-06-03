@@ -1,141 +1,190 @@
 import React, { useState } from 'react';
-import { Plus, X, Briefcase, DollarSign, Tag } from 'lucide-react';
+import { ClientJobCreatePayload } from '../../api/jobs';
+import { Briefcase, DollarSign, Calendar, Users, ListPlus, Send } from 'lucide-react';
 
 interface JobBriefFormProps {
-  onSubmit: (data: { title: string; description: string; budget: number; skills: string[] }) => void;
-  isLoading?: boolean;
+  onSubmit: (payload: ClientJobCreatePayload) => void;
+  isSubmitting?: boolean;
 }
 
-export const JobBriefForm: React.FC<JobBriefFormProps> = ({ onSubmit, isLoading }) => {
+export const JobBriefForm: React.FC<JobBriefFormProps> = ({ onSubmit, isSubmitting = false }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [budget, setBudget] = useState<number | ''>('');
-  const [skills, setSkills] = useState<string[]>([]);
-  const [currentSkill, setCurrentSkill] = useState('');
+  const [skillsText, setSkillsText] = useState('');
+  const [budget, setBudget] = useState('');
+  const [timeline, setTimeline] = useState('');
+  const [teamSize, setTeamSize] = useState('');
+  const [deliverables, setDeliverables] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [paymentType, setPaymentType] = useState('Fixed Price');
 
-  const addSkill = (e: React.FormEvent) => {
+  const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (currentSkill.trim() && !skills.includes(currentSkill.trim())) {
-      setSkills([...skills, currentSkill.trim()]);
-      setCurrentSkill('');
-    }
-  };
+    const skillsList = skillsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
 
-  const removeSkill = (indexToRemove: number) => {
-    setSkills(skills.filter((_, i) => i !== indexToRemove));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title || !description || !budget) return;
     onSubmit({
-      title,
-      description,
-      budget: Number(budget),
-      skills,
+      title: title.trim(),
+      description: description.trim(),
+      required_skills: skillsList,
+      skills: skillsList,
+      budget: parseFloat(budget) || 0,
+      currency: 'USD',
+      deadline: new Date(deadline).toISOString(),
+      timeline: timeline.trim() || undefined,
+      team_size: teamSize.trim() || undefined,
+      deliverables: deliverables.trim() || undefined,
+      payment_type: paymentType,
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-xl p-6 rounded-2xl border border-slate-800 bg-slate-900/60 shadow-xl">
-      {/* Title */}
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Job Title</label>
-        <div className="relative">
-          <Briefcase className="absolute left-3 top-3.5 w-5 h-5 text-slate-500" />
+    <form onSubmit={handleFormSubmit} className="p-8 rounded-2xl border border-slate-850 bg-slate-900/40 backdrop-blur-md shadow-xl space-y-6 font-sans">
+      <div className="flex items-center gap-2.5 pb-2 border-b border-slate-850">
+        <Briefcase className="w-5 h-5 text-indigo-400" />
+        <div>
+          <h2 className="text-base font-bold text-white">Submit a New Job Brief</h2>
+          <p className="text-[10px] text-slate-500 mt-0.5">Specify job details to convert into a worker-facing listing.</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Title */}
+        <div className="md:col-span-2 space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase">Job Title</label>
           <input
             type="text"
             required
-            placeholder="e.g. Senior React Developer to build dashboard UI"
+            placeholder="e.g. Design a Glassmorphic SaaS Dashboard with TailwindCSS"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl pl-11 pr-4 py-3 text-sm text-white outline-none transition-colors"
+            className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors"
           />
         </div>
-      </div>
 
-      {/* Description */}
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Job Description</label>
-        <textarea
-          required
-          rows={5}
-          placeholder="Describe the tasks, deliverable formats, requirements, and scope of work..."
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-sm text-white outline-none transition-colors resize-y"
-        />
-      </div>
+        {/* Description */}
+        <div className="md:col-span-2 space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase">Detailed Description</label>
+          <textarea
+            required
+            placeholder="Describe the target audience, project objectives, tech stack, and design expectations..."
+            rows={5}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full bg-slate-955 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors resize-none"
+          />
+        </div>
 
-      {/* Budget */}
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Estimated Budget (USD)</label>
-        <div className="relative">
-          <DollarSign className="absolute left-3 top-3.5 w-5 h-5 text-slate-500" />
+        {/* Budget */}
+        <div className="space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase flex items-center gap-1.5">
+            <DollarSign className="w-3.5 h-3.5 text-slate-550" /> Client Budget (USD)
+          </label>
           <input
             type="number"
             required
-            placeholder="500"
+            min="1"
+            placeholder="e.g. 1500"
             value={budget}
-            onChange={(e) => setBudget(e.target.value ? Number(e.target.value) : '')}
-            className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl pl-11 pr-4 py-3 text-sm text-white outline-none transition-colors"
+            onChange={(e) => setBudget(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors"
+          />
+        </div>
+
+        {/* Deadline */}
+        <div className="space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-slate-550" /> Project Deadline
+          </label>
+          <input
+            type="date"
+            required
+            value={deadline}
+            onChange={(e) => setDeadline(e.target.value)}
+            className="w-full bg-slate-955 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors"
+          />
+        </div>
+
+        {/* Required Skills */}
+        <div className="space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase flex items-center gap-1.5">
+            <ListPlus className="w-3.5 h-3.5 text-slate-550" /> Skills (Comma-separated)
+          </label>
+          <input
+            type="text"
+            required
+            placeholder="e.g. React, TailwindCSS, Figma"
+            value={skillsText}
+            onChange={(e) => setSkillsText(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors"
+          />
+        </div>
+
+        {/* Payment Type */}
+        <div className="space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase">Payment Type</label>
+          <select
+            value={paymentType}
+            onChange={(e) => setPaymentType(e.target.value)}
+            className="w-full bg-slate-955 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors"
+          >
+            <option value="Fixed Price">Fixed Price</option>
+            <option value="Hourly Rate">Hourly Rate</option>
+            <option value="Milestone-Based">Milestone-Based</option>
+          </select>
+        </div>
+
+        {/* Timeline */}
+        <div className="space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase">Timeline / Duration</label>
+          <input
+            type="text"
+            placeholder="e.g. 3 Weeks"
+            value={timeline}
+            onChange={(e) => setTimeline(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors"
+          />
+        </div>
+
+        {/* Team Size */}
+        <div className="space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-slate-550" /> Suggested Team Size
+          </label>
+          <input
+            type="text"
+            placeholder="e.g. 1 Developer, 1 QA"
+            value={teamSize}
+            onChange={(e) => setTeamSize(e.target.value)}
+            className="w-full bg-slate-955 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors"
+          />
+        </div>
+
+        {/* Deliverables */}
+        <div className="md:col-span-2 space-y-2">
+          <label className="text-[10px] text-slate-400 font-bold uppercase">Key Deliverables</label>
+          <textarea
+            placeholder="List final source code repository, Figma source files, production deployments..."
+            rows={3}
+            value={deliverables}
+            onChange={(e) => setDeliverables(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-3 text-xs text-white outline-none transition-colors resize-none"
           />
         </div>
       </div>
 
-      {/* Skills Required */}
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Skills Tags</label>
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Tag className="absolute left-3 top-3.5 w-4 h-4 text-slate-500" />
-            <input
-              type="text"
-              placeholder="e.g. React, Tailwind CSS, TypeScript"
-              value={currentSkill}
-              onChange={(e) => setCurrentSkill(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-850 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-3 text-sm text-white outline-none transition-colors"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={addSkill}
-            className="px-4 bg-slate-850 hover:bg-slate-800 text-white rounded-xl flex items-center justify-center transition-colors"
-          >
-            <Plus className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Selected skills badges */}
-        {skills.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-3">
-            {skills.map((skill, index) => (
-              <span
-                key={index}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500/10 border border-indigo-500/30 text-indigo-400"
-              >
-                {skill}
-                <button
-                  type="button"
-                  onClick={() => removeSkill(index)}
-                  className="hover:text-white transition-colors"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
+      <div className="pt-4">
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-indigo-900/10 flex items-center justify-center gap-2 transition-all disabled:opacity-40 disabled:pointer-events-none"
+        >
+          <Send className="w-4 h-4" />
+          {isSubmitting ? 'Submitting Brief...' : 'Submit Job Brief'}
+        </button>
       </div>
-
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-indigo-600/10"
-      >
-        {isLoading ? 'Creating Job...' : 'Create Job Listing'}
-      </button>
     </form>
   );
 };

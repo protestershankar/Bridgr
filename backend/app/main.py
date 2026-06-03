@@ -1,10 +1,16 @@
+# pyrefly: ignore [missing-import]
 from fastapi import FastAPI
+# pyrefly: ignore [missing-import]
 from fastapi.middleware.cors import CORSMiddleware
+# pyrefly: ignore [missing-import]
 from starlette.middleware.base import BaseHTTPMiddleware
+# pyrefly: ignore [missing-import]
 from starlette.responses import Response
 from app.routers.auth import router as auth_router
 from app.routers.admin import router as admin_router
 from app.routers.workers import router as workers_router
+from app.routers.client import router as client_router
+from app.routers.jobs import router as jobs_router
 
 app = FastAPI(
     title="Bridgr API", 
@@ -40,6 +46,8 @@ app.add_middleware(
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(workers_router, prefix="/api/v1")
+app.include_router(client_router, prefix="/api/v1")
+app.include_router(jobs_router, prefix="/api/v1")
 
 @app.get("/")
 def root():
